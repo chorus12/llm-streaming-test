@@ -1,4 +1,4 @@
-.PHONY build up uphub buildhub
+.PHONY: build up uphub buildhub
 
 build:
 	docker build -t vllm-load-test .
