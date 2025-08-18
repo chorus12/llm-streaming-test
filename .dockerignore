@@ -1,0 +1,46 @@
+# Файлы и папки, которые не нужно копировать в Docker образ
+
+# Git
+.git/
+.gitignore
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+.env/
+.venv/
+venv/
+pip-log.txt
+pip-delete-this-directory.txt
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Docker
+Dockerfile
+docker-compose.yml
+.dockerignore
+
+# Результаты тестов
+results/
+
+# Документация
+README*.md
+*.md
+
+# UV файлы
+# uv.lock - нужен для воспроизводимых зависимостей
+
+# Логи
+*.log
