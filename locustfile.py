@@ -7,16 +7,11 @@ Locust нагрузочное тестирование vLLM с SSE стрими�
 import requests
 import json
 import time
-import yaml
 from dotenv import load_dotenv
-import os
-import random
 from sseclient import SSEClient
 from locust import HttpUser, task, events, tag
 from datetime import datetime
 from utils import (
-    THINK_TOKEN_START,
-    THINK_TOKEN_END,
     load_config,
     get_random_question,
     is_think_present,
@@ -118,21 +113,19 @@ class VLLMUser(HttpUser):
                     total_tokens += 1
                     response_content += content
 
-                    # Логика для контентных токенов (исключая размышления)
-                    if not is_think_present(response_content):
-                        if first_content_token_time is None:
+                    # ловим время первого токена с содержимым 
+                    # Если у нас нету времени первого токена с содержимым
+                    if not first_content_token_time:
+                        # если модель без рассуждения - тогда время первого токена и токена с содержимым равны
+                        if not (is_think_present(response_content)):
+                            first_content_token_time = first_token_time
+                            content_tokens = 1
+                        # Если рассуждение присутствует и оно завершилось
+                        elif is_think_present(response_content) and (not is_think_active(response_content)):
                             first_content_token_time = time.time()
-                        content_tokens += 1
-                    elif is_think_active(response_content):
-                        pass  # Находимся в режиме размышления
-                    elif THINK_TOKEN_END in content:
-                        pass  # Процесс размышления только завершился
-                    elif not first_content_token_time:
-                        # Получили первый токен ответа (не размышления)
-                        first_content_token_time = time.time()
-                        content_tokens += 1
+                        else:
+                            pass
                     else:
-                        # Получили второй+ регулярный токен
                         content_tokens += 1
 
             # Финальные метрики

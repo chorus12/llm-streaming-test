@@ -55,13 +55,6 @@ def test_streaming_response(
     Проверка связи с vllm endpoing при помощи SSEClient
     Возвращает словарь с метриками и ответ LLM
     """
-    def get_first_token_time(request_start_time):
-        # получить время до генерации первого токена
-        first_content_token_time = time.time()
-        time_to_first_content = first_content_token_time - request_start_time
-        print(f"   Получили первый выходной токен. Время: {time_to_first_content:.3f}s")
-        return first_content_token_time
-
     print("Тестируем vLLM в режиме стриминга токенов")
     print("=" * 70)
 
@@ -158,20 +151,18 @@ def test_streaming_response(
                 total_tokens += 1
                 response_content += content
 
-                # Если модель без размышлений, то ловим время первого токена
-                if not is_think_present(response_content):
-                    first_content_token_time = get_first_token_time(request_start_time)
-                # Если модель размышляет, то смотрим активен ли процесс размышления
-                elif is_think_active(response_content):
-                    pass
-                # если процесс размышления только завершился, т.е. текущий токен == THINK_TOKEN_END
-                elif THINK_TOKEN_END in content:
-                    pass
-                # получили первый токент ответа (не размышления)
-                elif not first_content_token_time:
-                    first_content_token_time = get_first_token_time(request_start_time)
-                    content_tokens += 1
-                # получили второй+ регулярный токен
+                # ловим время первого токена с содержимым 
+                # Если у нас нету времени первого токена с содержимым
+                if not first_content_token_time:
+                    # если модель без рассуждения - тогда время первого токена и токена с содержимым равны
+                    if not (is_think_present(response_content)):
+                        first_content_token_time = first_token_time
+                        content_tokens = 1
+                    # Если рассуждение присутствует и оно завершилось
+                    elif is_think_present(response_content) and (not is_think_active(response_content)):
+                        first_content_token_time = time.time()
+                    else:
+                        pass
                 else:
                     content_tokens += 1
 
@@ -185,6 +176,12 @@ def test_streaming_response(
 
         # Финальные метрики
         request_end_time = time.time()
+        # если до генерации ответа не дошло и были только рассуждения
+        # то положим в ноль скорость генерации токенов содержания
+        if not first_content_token_time:
+            content_tokens = 0
+            first_content_token_time = request_end_time - 0.0001
+
         metrics_dict["total_request_time"]["value"] = (
             request_end_time - request_start_time
         )
