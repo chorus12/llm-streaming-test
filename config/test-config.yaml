@@ -1,6 +1,6 @@
 model_config:
   endpoint_url: your-endpoint-url-here
-  model_name: qwen3:32b
+  model_name: your-model-spec-here
   max_tokens: 1024
   temperature: 0
   system_message: "You are a helpful AI assistant. /no_think"

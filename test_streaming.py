@@ -101,6 +101,7 @@ def test_streaming_response(
             json=payload,
             stream=True,
             timeout=60,
+            verify=False
         )
 
         response.raise_for_status()

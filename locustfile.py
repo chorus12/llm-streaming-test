@@ -23,6 +23,10 @@ from utils import (
     is_think_active,
 )
 
+# Отключаем SSL предупреждения
+import urllib3
+urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
+
 class VLLMUser(HttpUser):
     """Пользователь для тестирования vLLM API через SSE"""
     
@@ -72,6 +76,7 @@ class VLLMUser(HttpUser):
                 json=payload,
                 stream=True,
                 timeout=180,  # Увеличиваем с 60 до 180 секунд
+                verify=False,  # Игнорируем SSL сертификаты
             )
 
             response.raise_for_status()
