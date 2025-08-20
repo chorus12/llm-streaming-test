@@ -1,14 +1,23 @@
 model_config:
-  endpoint_url: http://localhost:11434/v1/chat/completions
+  # endpoint_url: http://localhost:11434/v1/chat/completions
+  # если запускатете через докер с локальной моделью, то вместо localhost -> host.docker.internal
+  # на маке работает из коробки, на винде что-то надо делать, наверное
+  endpoint_url: http://host.docker.internal:11434/v1/chat/completions
   model_name: qwen3:4b
-  max_tokens: 4096
+  # model_name: gpt-oss:20b
+  max_tokens: 512
   temperature: 0
   system_message: "You are a helpful AI assistant /no_think"
 
-
-
 questions:
   free_dialogue:
+    "Очень простые вопросы":
+      - "Какая столица России?"
+      - "Сколько цветов у светофора?"
+      - "Сколько времен года?"
+      - "Сколько континентов на Земле?"
+      - "Кто сказал не в силе Бог, а в правде?"
+
     "Искусственный интеллект и его роль в будущем образовании":
       - "Как, по-твоему, ИИ может изменить традиционные методы обучения в школах и университетах?"
       - "Какие этические проблемы могут возникнуть при использовании ИИ для персонализации образования?"
