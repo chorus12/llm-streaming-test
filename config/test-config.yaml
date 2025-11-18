@@ -1,12 +1,13 @@
 model_config:
-  # endpoint_url: http://localhost:11434/v1/chat/completions
+  endpoint_url: http://localhost:11434/v1/chat/completions
   # если запускатете через докер с локальной моделью, то вместо localhost -> host.docker.internal
   # на маке работает из коробки, на винде что-то надо делать, наверное
-  endpoint_url: http://host.docker.internal:11434/v1/chat/completions
-  model_name: qwen3:4b
+  # model_name: qwen3:4b
+  model_name: qwen3-30b-a3b-thinking-2507-fp8
   # model_name: gpt-oss:20b
-  max_tokens: 512
+  max_tokens: 1024
   temperature: 0
+  # system_message: "You are a helpful AI assistant /no_think"
   system_message: "You are a helpful AI assistant /no_think"
 
 questions:

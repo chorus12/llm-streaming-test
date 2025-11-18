@@ -92,6 +92,7 @@ def process_streaming_response(
     is_think_present: bool = False
     is_think_active: bool = False
     content_key = "content" # ключ по которому забираем содержимое ответа
+    reasoning_content_key = "reasoning_content" # ключ, по которому забираем содержимое рассуждения
 
     model: str = chunk.get("model", "other")
 
@@ -101,14 +102,11 @@ def process_streaming_response(
 
     delta = choices[0].get("delta", {})
 
-    if "gpt-oss" in model.lower():
-        is_think_present = True
-        is_think_active = True if delta.get("reasoning", NO_REASON) != NO_REASON else False
-        if is_think_active:
-            content_key = "reasoning" # у gpt-oss, когда идет размышление ключ content - пустой
-    elif "qwen3" in model.lower():
-        is_think_present = is_think_present_fn(response_content+delta.get(content_key,""))
-        is_think_active = is_think_active_fn(response_content+delta.get(content_key,""))
+
+    is_think_present = True
+    is_think_active = True if delta.get(reasoning_content_key, NO_REASON) != NO_REASON else False
+    if is_think_active:
+        content_key = reasoning_content_key # у gpt-oss, когда идет размышление ключ content - пустой
     
     return delta.get(content_key,""), is_think_present, is_think_active
 
